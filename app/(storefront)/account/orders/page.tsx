@@ -5,6 +5,7 @@ import { requireAuthenticatedPage } from "@/lib/auth/session";
 import { collections } from "@/lib/db/collections";
 import { isMongoConfigured } from "@/lib/db/client";
 import { ORDER_STATUS_LABELS } from "@/lib/orders/status";
+import { syncOrdersListTimeProgress } from "@/lib/orders/auto-progress";
 import { formatCurrency } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
@@ -16,13 +17,15 @@ export const metadata: Metadata = {
 export default async function CustomerOrdersPage() {
   const user = await requireAuthenticatedPage("/auth/sign-in");
 
-  const orders = isMongoConfigured()
+  const rawOrders = isMongoConfigured()
     ? await (await collections.orders())
         .find({ userId: user.id })
         .sort({ createdAt: -1 })
         .limit(50)
         .toArray()
     : [];
+
+  const orders = await syncOrdersListTimeProgress(rawOrders);
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6 lg:px-8">

@@ -11,7 +11,7 @@ self.addEventListener("push", (event) => {
   const title = notification.title || "New at SOHFAN";
   const options = {
     body: notification.body || "Discover our latest addition.",
-    icon: "https://res.cloudinary.com/sfjl53dg/image/upload/v1789677644/FeviconWebIcon_em0wje.png",
+    icon: "https://res.cloudinary.com/dawp1fcci/image/upload/v1796149100/FeviconWebIcon_ygsil9.png",
     data: data.data || {},
   };
 

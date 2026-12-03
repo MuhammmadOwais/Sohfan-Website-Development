@@ -24,7 +24,7 @@ export function getMongoClient(): Promise<MongoClient> {
   const client = new MongoClient(uri, {
     maxPoolSize: 20,
     minPoolSize: 2,
-    serverSelectionTimeoutMS: 5000,
+    serverSelectionTimeoutMS: 10000,
   });
 
   const promise = client.connect();
@@ -47,7 +47,7 @@ export function getSyncDbClientForBetterAuth(): {
 
   const client = new MongoClient(uri, {
     maxPoolSize: 10,
-    serverSelectionTimeoutMS: 5000,
+    serverSelectionTimeoutMS: 10000,
   });
   const dbName = process.env.MONGODB_DB_NAME || "sohfan";
   return { client, db: client.db(dbName) };

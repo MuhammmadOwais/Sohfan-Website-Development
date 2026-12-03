@@ -2,6 +2,7 @@ import { requireRolePage } from "@/lib/auth/session";
 import { isSuperAdmin } from "@/lib/auth/rbac";
 import { collections } from "@/lib/db/collections";
 import { isMongoConfigured } from "@/lib/db/client";
+import { syncOrdersListTimeProgress } from "@/lib/orders/auto-progress";
 import {
   AdminOrdersClient,
   type SerializedAdminOrder,
@@ -12,13 +13,15 @@ export const dynamic = "force-dynamic";
 export default async function AdminOrdersPage() {
   await requireRolePage(isSuperAdmin, "/admin/products/new");
 
-  const docs = isMongoConfigured()
+  const rawDocs = isMongoConfigured()
     ? await (await collections.orders())
         .find({})
         .sort({ createdAt: -1 })
         .limit(150)
         .toArray()
     : [];
+
+  const docs = await syncOrdersListTimeProgress(rawDocs);
 
   const serialized: SerializedAdminOrder[] = docs.map((o) => ({
     id: String(o._id),

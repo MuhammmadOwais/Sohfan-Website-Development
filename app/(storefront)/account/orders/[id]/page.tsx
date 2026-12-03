@@ -10,6 +10,7 @@ import {
   ORDER_STATUS_LABELS,
   ORDER_TIMELINE_STEPS,
 } from "@/lib/orders/status";
+import { syncOrderTimeProgress } from "@/lib/orders/auto-progress";
 import { formatCurrency } from "@/lib/utils";
 import { isSuperAdmin } from "@/lib/auth/rbac";
 
@@ -36,12 +37,14 @@ export default async function OrderDetailTrackingPage({
   const query = ObjectId.isValid(id)
     ? { $or: [{ _id: id }, { _id: new ObjectId(id) as unknown as string }] }
     : { _id: id };
-  const order = await ordersCol.findOne(query);
+  const rawOrder = await ordersCol.findOne(query);
 
-  if (!order) notFound();
-  if (order.userId !== user.id && !isSuperAdmin(user.role)) {
+  if (!rawOrder) notFound();
+  if (rawOrder.userId !== user.id && !isSuperAdmin(user.role)) {
     notFound();
   }
+
+  const order = await syncOrderTimeProgress(rawOrder);
 
   const eventMap = new Map(
     (order.trackingEvents || []).map((ev) => [ev.status, ev])
