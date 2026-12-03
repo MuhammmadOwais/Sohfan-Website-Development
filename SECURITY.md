@@ -3,13 +3,22 @@
 > Note: No web application can be claimed "100% hack-proof." SOHFAN implements **defense-in-depth** across transport, HTTP headers, authentication, authorization, validation, data storage, and operations.
 
 ## 1. Transport & HTTP Security Headers
-Configured in `next.config.ts` / `middleware.ts` as real HTTP response headers (never `<meta>` tags):
+Configured in `next.config.ts` & `proxy.ts` as real HTTP response headers (never `<meta>` tags):
 - `Strict-Transport-Security: max-age=63072000; includeSubDomains; preload` (production)
 - `X-Frame-Options: DENY`
 - `Content-Security-Policy`: includes `frame-ancestors 'none';`, `object-src 'none';`, `base-uri 'self';`, strict `img-src` (self, Cloudinary, Google avatars), `connect-src` (self, Cloudinary, Firebase FCM), and `script-src` without `unsafe-eval`.
 - `X-Content-Type-Options: nosniff`
+- `X-DNS-Prefetch-Control: off`
+- `X-Permitted-Cross-Domain-Policies: none`
+- `Cross-Origin-Opener-Policy: same-origin-allow-popups` (preserving Google OAuth popups)
+- `Cross-Origin-Resource-Policy: same-site`
 - `Referrer-Policy: strict-origin-when-cross-origin`
 - `Permissions-Policy: camera=(), microphone=(), geolocation=()`
+
+## 1A. Edge Request Firewall & Anti-Flood (`proxy.ts`)
+- Blocks automated vulnerability scanner paths (`.env`, `.git`, `wp-admin`, `wp-login`, `xmlrpc.php`, `phpmyadmin`, path traversal `../`) and exploit payloads (`<script>`, SQLi/XSS query probes, malicious tool User-Agents such as `sqlmap`/`nikto`/`nmap`) with HTTP `403`.
+- Enforces a `256 KB` payload ceiling on `/api/*` requests (`413 Payload Too Large`).
+- Applies 3-tier sliding-window burst rate limiting (`auth`, `api`, and global page flood returning `429` + `Retry-After`) while exempting legitimate search/AI search crawlers (`Googlebot`, `Bingbot`, `GPTBot`, `OAI-SearchBot`, `ChatGPT-User`, `Google-Extended`, `PerplexityBot`, `ClaudeBot`, `Applebot`).
 
 ## 2. Authentication & Password Security
 - **Better Auth** manages salted/hashed password credentials (scrypt/argon2), `httpOnly` + `Secure` (prod) + `SameSite=Lax` cookies, and short-lived verification/reset tokens.
@@ -34,8 +43,9 @@ Every protected API route, Server Action, and Admin/Account page validates:
 
 ## 5. Input Validation, CSRF, Rate Limiting & Uploads
 - All API payloads are parsed with strict Zod schemas. Plain-text comments strip HTML/control characters.
-- State-changing cookie-authenticated routes (`POST`, `PATCH`, `DELETE`) enforce `requireSameOrigin()` (`lib/security/csrf.ts`), validating `Origin`, `Referer`, and `Sec-Fetch-Site` headers alongside `SameSite=Lax` `httpOnly` session cookies.
-- MongoDB-backed rate limiting protects sign-in, sign-up, password reset, email verification, contact form, newsletter signup, reviews, cart mutations, checkout, and admin actions.
+- State-changing routes (`POST`, `PATCH`, `DELETE`) enforce `requireSameOrigin()` (`lib/security/csrf.ts`), validating `Origin`, `Referer`, and `Sec-Fetch-Site` headers alongside `SameSite=Lax` `httpOnly` session cookies.
+- MongoDB-backed rate limiting protects sign-in, sign-up, password reset, email verification, contact form, newsletter signup, reviews, cart mutations, checkout, and admin actions, falling back fail-closed to a bounded 5,000-entry in-memory limiter if MongoDB is unreachable.
+- Public forms (`/api/contact`, `/api/newsletter/subscribe`) include hidden honeypot fields (`website`) to silently drop automated spam submissions.
 - Cloudinary uploads use short-lived server-generated signatures, validating MIME type (`image/jpeg`, `image/png`, `image/webp`, `image/avif`), extension, and max file size (`<= 5MB`).
 
 ## 6. Secrets & Error Handling

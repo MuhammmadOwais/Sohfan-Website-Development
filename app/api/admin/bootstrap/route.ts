@@ -6,6 +6,7 @@ import { isMongoConfigured } from "@/lib/db/client";
 import { ensureDatabaseIndexes } from "@/lib/db/indexes";
 import { writeAuditLog } from "@/lib/security/audit";
 import { consumeRateLimit, getClientIp } from "@/lib/security/rate-limit";
+import { requireSameOrigin } from "@/lib/security/csrf";
 
 const bootstrapSchema = z.object({
   email: z.string().trim().email().toLowerCase(),
@@ -20,6 +21,9 @@ function timingSafeEquals(a: string, b: string): boolean {
 }
 
 export async function POST(req: NextRequest) {
+  const csrfError = requireSameOrigin(req);
+  if (csrfError) return csrfError;
+
   if (!isMongoConfigured()) {
     return NextResponse.json(
       { error: "Database is not configured." },

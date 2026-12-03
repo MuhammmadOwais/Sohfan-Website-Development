@@ -105,31 +105,90 @@ export default async function ProductDetailPage({
 
   const productJsonLd = {
     "@context": "https://schema.org",
-    "@type": "Product",
-    name: product.name,
-    image: product.images.map((i) => i.secureUrl),
-    description: product.shortDescription,
-    sku: product.slug,
-    brand: { "@type": "Brand", name: "SOHFAN" },
-    offers: {
-      "@type": "Offer",
-      url: `${appUrl}/shop/${product.slug}`,
-      priceCurrency: product.currency,
-      price: product.salePrice,
-      availability:
-        product.stock > 0
-          ? "https://schema.org/InStock"
-          : "https://schema.org/OutOfStock",
-    },
-    ...(product.ratingCount > 0
-      ? {
-          aggregateRating: {
-            "@type": "AggregateRating",
-            ratingValue: product.ratingAverage.toFixed(1),
-            reviewCount: product.ratingCount,
+    "@graph": [
+      {
+        "@type": "Product",
+        "@id": `${appUrl}/shop/${product.slug}#product`,
+        name: product.name,
+        image: product.images.map((i) => i.secureUrl),
+        description: product.description || product.shortDescription,
+        sku: product.slug,
+        category: product.category,
+        ...(product.colors.length > 0 ? { color: product.colors.join(", ") } : {}),
+        ...(product.sizes.length > 0 ? { size: product.sizes.join(", ") } : {}),
+        brand: { "@type": "Brand", name: "SOHFAN" },
+        offers: {
+          "@type": "Offer",
+          url: `${appUrl}/shop/${product.slug}`,
+          priceCurrency: product.currency,
+          price: product.salePrice,
+          itemCondition: "https://schema.org/NewCondition",
+          availability:
+            product.stock > 0
+              ? "https://schema.org/InStock"
+              : "https://schema.org/OutOfStock",
+          seller: { "@type": "Organization", name: "SOHFAN" },
+          shippingDetails: {
+            "@type": "OfferShippingDetails",
+            shippingDestination: {
+              "@type": "DefinedRegion",
+              addressCountry: "US",
+            },
+            deliveryTime: {
+              "@type": "ShippingDeliveryTime",
+              handlingTime: {
+                "@type": "QuantitativeValue",
+                minValue: 1,
+                maxValue: 2,
+                unitCode: "DAY",
+              },
+              transitTime: {
+                "@type": "QuantitativeValue",
+                minValue: settings.estimatedDeliveryDaysMin,
+                maxValue: settings.estimatedDeliveryDaysMax,
+                unitCode: "DAY",
+              },
+            },
           },
-        }
-      : {}),
+          hasMerchantReturnPolicy: {
+            "@type": "MerchantReturnPolicy",
+            applicableCountry: "US",
+            returnPolicyCategory:
+              "https://schema.org/MerchantReturnFiniteReturnWindow",
+            merchantReturnDays: 14,
+            returnMethod: "https://schema.org/ReturnByMail",
+          },
+        },
+        ...(product.ratingCount > 0
+          ? {
+              aggregateRating: {
+                "@type": "AggregateRating",
+                ratingValue: product.ratingAverage.toFixed(1),
+                reviewCount: product.ratingCount,
+              },
+            }
+          : {}),
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: `${appUrl}/` },
+          { "@type": "ListItem", position: 2, name: "Shop", item: `${appUrl}/shop` },
+          {
+            "@type": "ListItem",
+            position: 3,
+            name: product.category,
+            item: `${appUrl}/shop?category=${encodeURIComponent(product.category)}`,
+          },
+          {
+            "@type": "ListItem",
+            position: 4,
+            name: product.name,
+            item: `${appUrl}/shop/${product.slug}`,
+          },
+        ],
+      },
+    ],
   };
 
   const detailItems = [

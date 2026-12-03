@@ -12,6 +12,7 @@ export function NewsletterForm({
   variant?: "dark" | "dark-muted" | "light";
 }) {
   const [email, setEmail] = useState("");
+  const [website, setWebsite] = useState("");
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
   const [message, setMessage] = useState("");
   const pushToast = useShopStore((s) => s.pushToast);
@@ -26,7 +27,7 @@ export function NewsletterForm({
       const res = await fetch("/api/newsletter/subscribe", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: email.trim(), source }),
+        body: JSON.stringify({ email: email.trim(), source, website }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -65,6 +66,16 @@ export function NewsletterForm({
   return (
     <div>
       <form onSubmit={handleSubmit} className="flex w-full max-w-md items-stretch">
+        <input
+          type="text"
+          name="website"
+          value={website}
+          onChange={(e) => setWebsite(e.target.value)}
+          tabIndex={-1}
+          autoComplete="off"
+          aria-hidden="true"
+          className="hidden"
+        />
         <label htmlFor={`newsletter-${source}-${variant}`} className="sr-only">
           Email address
         </label>

@@ -5,7 +5,9 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Terms & Conditions",
-  description: "SOHFAN terms of service and Cash on Delivery purchase conditions.",
+  description:
+    "SOHFAN LLC terms of service and Cash on Delivery storefront purchase conditions for United States shoppers.",
+  alternates: { canonical: "/terms" },
 };
 
 export default function TermsPage() {

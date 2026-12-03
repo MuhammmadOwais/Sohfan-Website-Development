@@ -5,9 +5,12 @@ import { Leaf, Home, Heart, Sparkles, ArrowRight, Award, Clock, Layers } from "l
 import { SOHFAN_MEDIA } from "@/lib/constants/media";
 
 export const metadata: Metadata = {
-  title: "About Us",
+  title: "About SOHFAN — Our Story, Craft & Philosophy",
   description:
-    "Discover the story, craftsmanship philosophy, and quiet design ethos behind SOHFAN.",
+    "Learn about SOHFAN, our Chesterfield, Missouri lifestyle studio, and our small-batch commitment to tactile textiles, ceramics, and quiet everyday living in the USA.",
+  alternates: {
+    canonical: "/about",
+  },
 };
 
 export default function AboutPage() {

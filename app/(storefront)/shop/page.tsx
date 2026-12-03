@@ -11,9 +11,12 @@ import { getFilteredPublishedProducts } from "@/lib/db/products";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Shop Collection",
+  title: "Shop Collection — Home, Bedding, Decor & Bath Essentials",
   description:
-    "Explore SOHFAN cushions, throws, bedding, ceramics, and tableware crafted for warm everyday living.",
+    "Browse the complete SOHFAN US collection of linen cushions, organic cotton bedding, textured throws, ceramic decor, stoneware tableware, and bath & spa essentials.",
+  alternates: {
+    canonical: "/shop",
+  },
 };
 
 export default async function ShopPage({

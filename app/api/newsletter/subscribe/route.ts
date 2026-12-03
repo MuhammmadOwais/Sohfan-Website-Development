@@ -5,8 +5,12 @@ import { isMongoConfigured } from "@/lib/db/client";
 import { getServerSession } from "@/lib/auth/session";
 import { newsletterSchema } from "@/lib/validation/schemas";
 import { consumeRateLimit, getClientIp } from "@/lib/security/rate-limit";
+import { requireSameOrigin } from "@/lib/security/csrf";
 
 export async function POST(req: NextRequest) {
+  const csrfError = requireSameOrigin(req);
+  if (csrfError) return csrfError;
+
   if (!isMongoConfigured()) {
     return NextResponse.json(
       { error: "Database is not configured." },
@@ -24,6 +28,9 @@ export async function POST(req: NextRequest) {
   }
 
   const json = await req.json().catch(() => null);
+  if (typeof json?.website === "string" && json.website.trim().length > 0) {
+    return NextResponse.json({ ok: true });
+  }
   const parsed = newsletterSchema.safeParse(json);
   if (!parsed.success) {
     return NextResponse.json(

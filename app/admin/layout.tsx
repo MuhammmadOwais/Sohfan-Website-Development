@@ -1,8 +1,14 @@
+import type { Metadata } from "next";
 import { requireRolePage } from "@/lib/auth/session";
 import { canAccessAdminArea } from "@/lib/auth/rbac";
 import { AdminSidebar } from "@/components/admin/AdminSidebar";
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: "Admin Studio",
+  robots: { index: false, follow: false },
+};
 
 export default async function AdminLayout({
   children,

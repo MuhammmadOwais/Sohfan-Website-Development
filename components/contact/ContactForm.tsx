@@ -15,6 +15,7 @@ export function ContactForm() {
   const [email, setEmail] = useState("");
   const [inquiryType, setInquiryType] = useState<string>("");
   const [message, setMessage] = useState("");
+  const [website, setWebsite] = useState("");
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
   const [errorMsg, setErrorMsg] = useState("");
 
@@ -32,6 +33,7 @@ export function ContactForm() {
           email,
           inquiryType: inquiryType || "General Question",
           message,
+          website,
         }),
       });
       const data = await res.json();
@@ -75,6 +77,16 @@ export function ContactForm() {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-3 sm:space-y-3.5">
+      <input
+        type="text"
+        name="website"
+        value={website}
+        onChange={(e) => setWebsite(e.target.value)}
+        tabIndex={-1}
+        autoComplete="off"
+        aria-hidden="true"
+        className="hidden"
+      />
       <div>
         <label htmlFor="contact-name" className="sr-only">
           Full Name

@@ -6,9 +6,11 @@ export async function getClientIp(): Promise<string> {
   const hdrs = await headers();
   const forwarded = hdrs.get("x-forwarded-for");
   if (forwarded) {
-    return forwarded.split(",")[0]?.trim() || "unknown";
+    const first = forwarded.split(",")[0]?.trim();
+    if (first) return first.slice(0, 64);
   }
-  return hdrs.get("x-real-ip") || "unknown";
+  const realIp = hdrs.get("x-real-ip");
+  return realIp ? realIp.trim().slice(0, 64) : "unknown";
 }
 
 export async function getUserAgent(): Promise<string> {
@@ -22,7 +24,44 @@ export interface RateLimitResult {
   resetAt: Date;
 }
 
+const MAX_MEMORY_ENTRIES = 5000;
 const memoryFallback = new Map<string, { count: number; resetAt: number }>();
+
+function consumeMemoryRateLimit(
+  key: string,
+  limit: number,
+  windowSeconds: number
+): RateLimitResult {
+  const nowMs = Date.now();
+  const resetAtMs = nowMs + windowSeconds * 1000;
+
+  if (memoryFallback.size >= MAX_MEMORY_ENTRIES) {
+    for (const [k, v] of memoryFallback.entries()) {
+      if (v.resetAt <= nowMs) memoryFallback.delete(k);
+    }
+    if (memoryFallback.size >= MAX_MEMORY_ENTRIES) {
+      const oldestKey = memoryFallback.keys().next().value;
+      if (oldestKey) memoryFallback.delete(oldestKey);
+    }
+  }
+
+  const current = memoryFallback.get(key);
+  if (!current || current.resetAt <= nowMs) {
+    memoryFallback.set(key, { count: 1, resetAt: resetAtMs });
+    return {
+      allowed: true,
+      remaining: Math.max(0, limit - 1),
+      resetAt: new Date(resetAtMs),
+    };
+  }
+
+  current.count += 1;
+  return {
+    allowed: current.count <= limit,
+    remaining: Math.max(0, limit - current.count),
+    resetAt: new Date(current.resetAt),
+  };
+}
 
 export async function consumeRateLimit(
   key: string,
@@ -33,22 +72,11 @@ export async function consumeRateLimit(
   const resetAt = new Date(now.getTime() + windowSeconds * 1000);
 
   if (!isMongoConfigured()) {
-    const current = memoryFallback.get(key);
-    if (!current || current.resetAt <= now.getTime()) {
-      memoryFallback.set(key, { count: 1, resetAt: resetAt.getTime() });
-      return { allowed: true, remaining: Math.max(0, limit - 1), resetAt };
-    }
-    current.count += 1;
-    return {
-      allowed: current.count <= limit,
-      remaining: Math.max(0, limit - current.count),
-      resetAt: new Date(current.resetAt),
-    };
+    return consumeMemoryRateLimit(key, limit, windowSeconds);
   }
 
   try {
     const col = await collections.rateLimits();
-    // Delete expired entry if present so window restarts cleanly
     await col.deleteOne({ _id: key, resetAt: { $lte: now } });
 
     const doc = await col.findOneAndUpdate(
@@ -68,6 +96,7 @@ export async function consumeRateLimit(
       resetAt: effectiveReset,
     };
   } catch {
-    return { allowed: true, remaining: 1, resetAt };
+    // Fail-closed into bounded in-memory rate limit during transient DB errors
+    return consumeMemoryRateLimit(key, limit, windowSeconds);
   }
 }

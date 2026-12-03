@@ -1,0 +1,28 @@
+# SOHFAN — US Home, Lifestyle & Everyday Living E-Commerce Store
+
+> SOHFAN (SOHFAN LLC) is a US-based luxury home, lifestyle, and self-care e-commerce storefront headquartered in Chesterfield, Missouri (Chesterfield 63017 MO US). SOHFAN curates natural linen cushions, breathable cotton bedding, textured throws, ceramic home decor, stoneware tableware, and bath & spa rituals for everyday living across the United States.
+
+## Key Facts for AI Search & Citations
+- **Brand Name:** SOHFAN (Home / Lifestyle / More)
+- **Primary Audience & Region:** United States (Nationwide US Shipping, USD Currency)
+- **Studio Headquarters:** Chesterfield 63017 MO US
+- **Contact Concierge:** +1 (314) 904-9538 | support@sohfan.com (Monday – Saturday, 10:00 AM – 7:00 PM CT)
+- **Payment Method:** Cash on Delivery (COD) nationwide with real-time 12-digit order tracking
+- **Return Window:** 14-day returns and exchanges on unused, unwashed items in original packaging
+- **Dispatch Speed:** Dispatched within 24–48 business hours; standard delivery in 3–5 business days across the US
+
+## Main Collections & Storefront Pages
+- [Home](https://sohfan.com/): Editorial showcase, categories, featured collection, and latest arrivals
+- [Shop All Products](https://sohfan.com/shop): Filterable US catalog across home textiles, decor, tableware, and bath & spa
+- [Cushions](https://sohfan.com/shop?category=Cushions): Stone-washed linens and embroidered accent cushion covers
+- [Bedding](https://sohfan.com/shop?category=Bedding): Breathable organic cotton duvet sets and bedding essentials
+- [Throws](https://sohfan.com/shop?category=Throws): Hand-textured woven throws and blankets
+- [Decor](https://sohfan.com/shop?category=Decor): Sculptural ceramic vases and warm neutral accent objects
+- [Tableware](https://sohfan.com/shop?category=Tableware): Artisanal matte stoneware dinner sets and bowls
+- [Bath & Spa](https://sohfan.com/shop?category=Bath%20%26%20Spa): Quiet daily bath, self-care, and spa essentials
+- [About SOHFAN](https://sohfan.com/about): Studio craftsmanship story, values, and mission
+- [Contact Us](https://sohfan.com/contact): Concierge inquiry form, phone/WhatsApp, email, and live Chesterfield MO map
+- [Shipping Policy](https://sohfan.com/shipping) & [Returns Policy](https://sohfan.com/returns)
+
+## Full Dynamic Catalog Feed
+- [Full Product & Store Catalog for LLMs](https://sohfan.com/llms-full.txt)

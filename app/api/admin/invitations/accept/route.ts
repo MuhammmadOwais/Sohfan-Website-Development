@@ -6,8 +6,12 @@ import { getAuth } from "@/lib/auth/auth";
 import { acceptInviteSchema } from "@/lib/validation/schemas";
 import { writeAuditLog } from "@/lib/security/audit";
 import { consumeRateLimit, getClientIp } from "@/lib/security/rate-limit";
+import { requireSameOrigin } from "@/lib/security/csrf";
 
 export async function POST(req: NextRequest) {
+  const csrfError = requireSameOrigin(req);
+  if (csrfError) return csrfError;
+
   if (!isMongoConfigured()) {
     return NextResponse.json(
       { error: "Database is not configured." },

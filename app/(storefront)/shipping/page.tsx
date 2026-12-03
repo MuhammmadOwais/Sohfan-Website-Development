@@ -5,7 +5,9 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Shipping Policy",
-  description: "SOHFAN dispatch timelines, delivery fees, and 12-digit order tracking.",
+  description:
+    "SOHFAN nationwide US dispatch timelines from Chesterfield MO, shipping fees, and 12-digit Cash on Delivery tracking.",
+  alternates: { canonical: "/shipping" },
 };
 
 export default function ShippingPage() {

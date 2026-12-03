@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import {
@@ -13,6 +14,8 @@ import {
 import { HomeHeroSlider } from "@/components/home/HomeHeroSlider";
 import { FeaturedCollectionSection } from "@/components/home/FeaturedCollectionSection";
 import { CustomerStoriesSection } from "@/components/home/CustomerStoriesSection";
+import { HomeFaqSection } from "@/components/home/HomeFaqSection";
+import { SOHFAN_FAQS } from "@/lib/constants/faq";
 import { ProductCard } from "@/components/product/ProductCard";
 import { SOHFAN_MEDIA } from "@/lib/constants/media";
 import {
@@ -22,6 +25,15 @@ import {
 import { getSiteSettings } from "@/lib/db/settings";
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: "SOHFAN | Luxury Home, Lifestyle & Self-Care Store USA",
+  description:
+    "Explore SOHFAN — your US destination for natural linen cushions, organic cotton bedding, woven throws, ceramic decor, stoneware tableware, and bath & spa lifestyle essentials. Ships nationwide from Chesterfield, MO with Cash on Delivery.",
+  alternates: {
+    canonical: "/",
+  },
+};
 
 const HOME_CATEGORIES = [
   {
@@ -65,21 +77,114 @@ export default async function HomePage() {
 
   const appUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
 
-  const orgJsonLd = {
+  const structuredDataGraph = {
     "@context": "https://schema.org",
-    "@type": "Organization",
-    name: "SOHFAN",
-    url: appUrl,
-    logo: SOHFAN_MEDIA.mainLogo,
-    description:
-      "Premium home and lifestyle products curated for beautiful everyday living.",
+    "@graph": [
+      {
+        "@type": ["Organization", "OnlineStore", "HomeGoodsStore"],
+        "@id": `${appUrl}/#organization`,
+        name: "SOHFAN",
+        legalName: "SOHFAN LLC",
+        alternateName: [
+          "SOHFAN Store",
+          "SOHFAN E-Commerce",
+          "SOHFAN Home & Lifestyle",
+          "SOHFAN USA",
+        ],
+        url: appUrl,
+        logo: {
+          "@type": "ImageObject",
+          url: SOHFAN_MEDIA.mainLogo,
+        },
+        image: [SOHFAN_MEDIA.homeHero, SOHFAN_MEDIA.aboutStory],
+        description:
+          "SOHFAN is a United States online home, lifestyle, and self-care store headquartered in Chesterfield, MO, offering linen cushions, organic cotton bedding, throws, ceramic home decor, stoneware tableware, and bath & spa essentials with nationwide US delivery and Cash on Delivery.",
+        email: "support@sohfan.com",
+        telephone: "+1-314-904-9538",
+        priceRange: "$$",
+        currenciesAccepted: settings.currency || "USD",
+        paymentAccepted: "Cash on Delivery",
+        areaServed: {
+          "@type": "Country",
+          name: "United States",
+        },
+        address: {
+          "@type": "PostalAddress",
+          streetAddress: "Chesterfield",
+          addressLocality: "Chesterfield",
+          addressRegion: "MO",
+          postalCode: "63017",
+          addressCountry: "US",
+        },
+        contactPoint: {
+          "@type": "ContactPoint",
+          telephone: "+1-314-904-9538",
+          email: "support@sohfan.com",
+          contactType: "customer service",
+          areaServed: "US",
+          availableLanguage: ["English"],
+        },
+        openingHoursSpecification: [
+          {
+            "@type": "OpeningHoursSpecification",
+            dayOfWeek: [
+              "Monday",
+              "Tuesday",
+              "Wednesday",
+              "Thursday",
+              "Friday",
+              "Saturday",
+            ],
+            opens: "10:00",
+            closes: "19:00",
+          },
+        ],
+        knowsAbout: [
+          "Home Decor",
+          "Linen Cushions",
+          "Organic Cotton Bedding",
+          "Woven Throws",
+          "Stoneware Tableware",
+          "Bath and Spa Lifestyle",
+          "Self-Care Home Rituals",
+        ],
+      },
+      {
+        "@type": "WebSite",
+        "@id": `${appUrl}/#website`,
+        url: appUrl,
+        name: "SOHFAN",
+        inLanguage: "en-US",
+        publisher: { "@id": `${appUrl}/#organization` },
+        potentialAction: {
+          "@type": "SearchAction",
+          target: {
+            "@type": "EntryPoint",
+            urlTemplate: `${appUrl}/shop?q={search_term_string}`,
+          },
+          "query-input": "required name=search_term_string",
+        },
+      },
+      {
+        "@type": "FAQPage",
+        "@id": `${appUrl}/#faq`,
+        mainEntity: SOHFAN_FAQS.map((faq) => ({
+          "@type": "Question",
+          name: faq.question,
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: faq.answer,
+          },
+        })),
+      },
+    ],
   };
 
   return (
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredDataGraph) }}
       />
 
       {/* 1. Hero Slider */}
@@ -335,6 +440,9 @@ export default async function HomePage() {
 
       {/* 7. Customer Stories */}
       <CustomerStoriesSection />
+
+      {/* 8. GEO & Search Concierge FAQ */}
+      <HomeFaqSection />
     </>
   );
 }

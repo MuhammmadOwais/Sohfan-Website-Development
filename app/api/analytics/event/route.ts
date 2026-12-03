@@ -4,8 +4,12 @@ import { isMongoConfigured } from "@/lib/db/client";
 import { getServerSession } from "@/lib/auth/session";
 import { analyticsEventSchema } from "@/lib/validation/schemas";
 import { consumeRateLimit, getClientIp } from "@/lib/security/rate-limit";
+import { requireSameOrigin } from "@/lib/security/csrf";
 
 export async function POST(req: NextRequest) {
+  const csrfError = requireSameOrigin(req);
+  if (csrfError) return csrfError;
+
   if (!isMongoConfigured()) {
     return NextResponse.json({ ok: true });
   }

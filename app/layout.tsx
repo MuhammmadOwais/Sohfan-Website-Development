@@ -26,28 +26,75 @@ const appUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
 export const metadata: Metadata = {
   metadataBase: new URL(appUrl),
   title: {
-    default: "SOHFAN | Home, Lifestyle & Curated Everyday Living",
-    template: "SOHFAN | %s",
+    default: "SOHFAN | Luxury Home, Lifestyle & Self-Care Store USA",
+    template: "%s | SOHFAN",
   },
   description:
-    "Premium home and lifestyle products curated for beautiful everyday living. Shop cushions, throws, bedding, ceramics, and tableware with Cash on Delivery.",
+    "Shop SOHFAN — the US online storefront for curated home textiles, linen cushions, organic cotton bedding, throws, ceramic decor, tableware, and bath & spa essentials. Headquartered in Chesterfield, MO with nationwide US delivery and Cash on Delivery.",
+  applicationName: "SOHFAN",
+  category: "shopping",
+  keywords: [
+    "SOHFAN",
+    "SOHFAN store",
+    "SOHFAN ecommerce store",
+    "SOHFAN USA",
+    "SOHFAN home lifestyle",
+    "luxury home essentials USA",
+    "linen cushion covers",
+    "organic cotton bedding USA",
+    "textured throw blankets",
+    "artisanal stoneware tableware",
+    "ceramic home decor USA",
+    "bath spa and self care essentials",
+    "Chesterfield MO lifestyle studio",
+    "Cash on Delivery home store USA",
+  ],
+  authors: [{ name: "SOHFAN Studio", url: appUrl }],
+  creator: "SOHFAN LLC",
+  publisher: "SOHFAN LLC",
+  alternates: {
+    canonical: "/",
+    languages: {
+      "en-US": "/",
+    },
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-video-preview": -1,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
+  },
   icons: {
     icon: SOHFAN_MEDIA.favicon,
     apple: SOHFAN_MEDIA.favicon,
   },
   openGraph: {
-    title: "SOHFAN — Home / Lifestyle / More",
+    title: "SOHFAN — US Home, Lifestyle & Everyday Living Store",
     description:
-      "Premium home and lifestyle products curated for beautiful everyday living.",
+      "Curated linen cushions, organic bedding, throws, ceramics, tableware, and bath & spa rituals. Nationwide US delivery from Chesterfield, MO with Cash on Delivery.",
     type: "website",
+    locale: "en_US",
+    url: appUrl,
     siteName: "SOHFAN",
-    images: [{ url: SOHFAN_MEDIA.homeHero, alt: "SOHFAN Living Collection" }],
+    images: [
+      {
+        url: SOHFAN_MEDIA.homeHero,
+        width: 1200,
+        height: 630,
+        alt: "SOHFAN US Luxury Home & Lifestyle Collection",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "SOHFAN — Home / Lifestyle / More",
+    title: "SOHFAN — Home, Lifestyle & Self-Care Store USA",
     description:
-      "Premium home and lifestyle products curated for beautiful everyday living.",
+      "Curated linen textiles, stoneware ceramics, bedding, throws, and bath & spa essentials crafted for warm US homes.",
     images: [SOHFAN_MEDIA.homeHero],
   },
 };
@@ -89,7 +136,7 @@ export default async function RootLayout({
 
   return (
     <html
-      lang="en"
+      lang="en-US"
       className={`${cormorant.variable} ${dmSans.variable}`}
     >
       <body className="min-h-screen bg-[#F4EEE5] text-[#1D211F] antialiased">

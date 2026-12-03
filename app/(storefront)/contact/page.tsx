@@ -5,9 +5,12 @@ import { ContactForm } from "@/components/contact/ContactForm";
 import { SOHFAN_MEDIA } from "@/lib/constants/media";
 
 export const metadata: Metadata = {
-  title: "Contact Us",
+  title: "Contact Us — SOHFAN Studio Chesterfield, MO USA",
   description:
-    "Reach out to the SOHFAN studio concierge in Chesterfield, MO for product guidance, order inquiries, and bespoke assistance.",
+    "Connect with the SOHFAN studio concierge in Chesterfield 63017 MO US (+1 314-904-9538, support@sohfan.com) for product guidance, Cash on Delivery order support, and styling inquiries.",
+  alternates: {
+    canonical: "/contact",
+  },
 };
 
 const CONTACT_DETAILS = [
@@ -46,8 +49,32 @@ const CONTACT_DETAILS = [
 ] as const;
 
 export default function ContactPage() {
+  const appUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
+  const localBusinessJsonLd = {
+    "@context": "https://schema.org",
+    "@type": ["LocalBusiness", "HomeGoodsStore"],
+    name: "SOHFAN",
+    url: `${appUrl}/contact`,
+    telephone: "+1-314-904-9538",
+    email: "support@sohfan.com",
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: "Chesterfield",
+      addressLocality: "Chesterfield",
+      addressRegion: "MO",
+      postalCode: "63017",
+      addressCountry: "US",
+    },
+    areaServed: "US",
+    openingHours: "Mo-Sa 10:00-19:00",
+  };
+
   return (
     <div>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusinessJsonLd) }}
+      />
       {/* 1. Editorial Hero — compact on mobile, generous on desktop */}
       <section className="relative overflow-hidden border-b border-[#D8CCBD] bg-[#EAE1D3]">
         <div className="relative mx-auto min-h-[190px] max-w-[1600px] sm:min-h-[260px] lg:min-h-[380px]">

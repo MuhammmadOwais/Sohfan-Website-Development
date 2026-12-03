@@ -5,7 +5,9 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
-  description: "SOHFAN privacy, analytics transparency, and customer data protection policy.",
+  description:
+    "SOHFAN US privacy policy, Cash on Delivery data minimization, and customer information protection standards.",
+  alternates: { canonical: "/privacy" },
 };
 
 export default function PrivacyPage() {
