@@ -2,6 +2,7 @@ import { Db, MongoClient } from "mongodb";
 
 declare global {
   var __sohfanMongoClientPromise: Promise<MongoClient> | undefined;
+  var __sohfanAuthMongoClient: MongoClient | undefined;
   var __sohfanIndexesPromise: Promise<void> | undefined;
 }
 
@@ -24,10 +25,13 @@ export function getMongoClient(): Promise<MongoClient> {
   const client = new MongoClient(uri, {
     maxPoolSize: 20,
     minPoolSize: 2,
-    serverSelectionTimeoutMS: 10000,
+    serverSelectionTimeoutMS: 12000,
   });
 
-  const promise = client.connect();
+  const promise = client.connect().catch((err) => {
+    globalThis.__sohfanMongoClientPromise = undefined;
+    throw err;
+  });
   globalThis.__sohfanMongoClientPromise = promise;
   return promise;
 }
@@ -45,10 +49,15 @@ export function getSyncDbClientForBetterAuth(): {
   const uri = process.env.MONGODB_URI;
   if (!uri) return null;
 
-  const client = new MongoClient(uri, {
-    maxPoolSize: 10,
-    serverSelectionTimeoutMS: 10000,
-  });
+  if (!globalThis.__sohfanAuthMongoClient) {
+    globalThis.__sohfanAuthMongoClient = new MongoClient(uri, {
+      maxPoolSize: 10,
+      serverSelectionTimeoutMS: 12000,
+    });
+  }
   const dbName = process.env.MONGODB_DB_NAME || "sohfan";
-  return { client, db: client.db(dbName) };
+  return {
+    client: globalThis.__sohfanAuthMongoClient,
+    db: globalThis.__sohfanAuthMongoClient.db(dbName),
+  };
 }
